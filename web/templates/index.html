@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEPTAPOD TERMINAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. THE VOID (CSS STYLING) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #dcdcdc;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        }
+
+        /* The Glass Container */
+        .terminal {
+            width: 80%;
+            max-width: 800px;
+            background: rgba(20, 20, 20, 0.7);
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #444;
+            padding: 50px;
+            margin: 30px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .upload-zone:hover {
+            border-color: #777;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .hidden-input {
+            display: none;
+        }
+
+        /* The Image Display */
+        #preview-container {
+            display: none;
+            margin-top: 20px;
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        #preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: invert(1); /* Invert colors for that X-Ray look */
+            opacity: 0.8;
+        }
+
+        /* --- THE SCANNING ANIMATION --- */
+        .scanner-ring {
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            animation: spin 2s linear infinite;
+            display: none; /* Hidden by default */
+        }
+        
+        .scanner-ring::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 2px solid transparent;
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            animation: spin 3s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results Area */
+        #result-area {
+            margin-top: 30px;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .translation {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            margin: 10px 0;
+        }
+
+        .details {
+            font-size: 1rem;
+            color: #888;
+        }
+
+        /* Footer aesthetic */
+        .status-bar {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #222;
+            padding-top: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="terminal">
+        <h1>HEPTAPOD // TRANSLATOR</h1>
+        <p>INPUT LOGOGRAM FOR ANALYSIS</p>
+
+        <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <p>[ CLICK TO UPLOAD OR PASTE IMAGE ]</p>
+            <input type="file" id="file-input" class="hidden-input" accept="image/*">
+            
+            <div id="preview-container">
+                <img id="preview-image" src="" alt="Logogram">
+                <div class="scanner-ring" id="scanner"></div>
+            </div>
+        </div>
+
+        <div id="result-area">
+            <div class="details">ANALYSIS COMPLETE. MATCH FOUND.</div>
+            <div class="translation" id="translation-text">...</div>
+            <div class="details" id="confidence-text">CONFIDENCE: 0%</div>
+        </div>
+
+        <div class="status-bar">
+            <span>SYS.READY</span>
+            <span>MODEL: V.1.0 (GRAYSCALE)</span>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImage = document.getElementById('preview-image');
+        const scanner = document.getElementById('scanner');
+        const resultArea = document.getElementById('result-area');
+        const translationText = document.getElementById('translation-text');
+        const confidenceText = document.getElementById('confidence-text');
+
+        // Handle File Select
+        fileInput.addEventListener('change', function(e) {
+            handleFile(e.target.files[0]);
+        });
+
+        // Handle Paste (Ctrl+V)
+        window.addEventListener('paste', e => {
+            if (e.clipboardData.files.length > 0) {
+                fileInput.files = e.clipboardData.files;
+                handleFile(e.clipboardData.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+
+            // 1. Show Image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+                // Hide prompt text inside dropzone
+                dropZone.querySelector('p').style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+
+            // 2. Start Simulation
+            startAnalysis(file);
+        }
+
+        function startAnalysis(file) {
+            // Reset UI
+            resultArea.style.opacity = '0';
+            scanner.style.display = 'block'; // Start spinning animation
+
+            // Create form data to send to Python
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // 3. Send to Python Backend
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Simulate "Thinking" time for dramatic effect (1.5 seconds)
+                setTimeout(() => {
+                    scanner.style.display = 'none'; // Stop spinning
+                    showResult(data);
+                }, 1500);
+            })
+            .catch(err => {
+                console.error(err);
+                scanner.style.display = 'none';
+                alert("Translation Error");
+            });
+        }
+
+        function showResult(data) {
+            translationText.innerText = data.meaning;
+            confidenceText.innerText = `CONFIDENCE: ${data.confidence} | ID: ${data.folder}`;
+            resultArea.style.opacity = '1';
+        }
+    </script>
+</body>
+</html>

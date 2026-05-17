@@ -1,0 +1,49 @@
+000.png | Abbot is dead
+001.png | Abbot
+002.png | Abbot chooses save humanity
+003.png | Abbot chooses save Ian&Louise
+004.png | Abbot solve
+005.png | Before and After
+006.png | Costello
+007.png | Earth
+008.png | Heptapod have purpose
+009.png | Heptapod purpose Earth ?
+010.png | Heptapod
+011.png | Heptapod is dead
+012.png | Heptapod Walk
+013.png | Human ?
+014.png | Human
+015.png | Humanity
+016.png | Humanity is dead
+017.png | Ian
+018.png | Ian is dead
+019.png | Ian&Louise
+020.png | Ian&Louise eat apple
+021.png | Ian&Louise must go
+022.png | It was not Ian&Louise
+023.png | Life
+024.png | Louise
+025.png | Louise have question
+026.png | Louise have Weapon
+027.png | Louise is dead
+028.png | Louise Walk
+029.png | Louise writes Hepto
+030.png | Message here Louise have Weapon
+031.png | Ian&Louise must learn
+032.png | Offer Weapon ?
+033.png | Offer Weapon 
+034.png | Purpose
+035.png | Question
+036.png | Send Heptapod Message
+037.png | Ship grounded
+038.png | solve
+039.png | Solve humanity now
+040.png | Not linear time
+041.png | Time
+042.png | Use marker write
+043.png | Walk
+044.png | Weapon
+045.png | Weapon tool duality
+046.png | Where is Abbot ?
+047.png | Where is Louise ?
+048.png | Ian&Louise have chooses Life
