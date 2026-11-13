@@ -1,3 +1,8 @@
+# HEPTAPOD B CLASSIFIER
+#### Video Demo:  <https://drive.google.com/file/d/1N9azTUk0L8mZdHfjgnhJQCOlCnIiS3GO/view?usp=sharing>
+#### Description: A deep learning classifier trained to recognize and identify Heptapod B logograms from the movie *Arrival*. This project combines a CNN model built with TensorFlow/Keras with a Flask web interface for easy image classification.
+
+
 # Heptapod B Logogram Classifier
 
 A deep learning classifier trained to recognize and identify Heptapod B logograms from the movie *Arrival*. This project combines a CNN model built with TensorFlow/Keras with a Flask web interface for easy image classification.
